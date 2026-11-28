@@ -170,6 +170,12 @@
                 </li>
                 
                 <li class="md-select__item">
+                  <a href="/de/" hreflang="de" class="md-select__link">
+                    Deutsch
+                  </a>
+                </li>
+                
+                <li class="md-select__item">
                   <a href="/it/" hreflang="it" class="md-select__link">
                     Italiano
                   </a>
@@ -1719,13 +1725,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#load-cell-command-extensions" class="md-nav__link">
-    Load Cell Command Extensions
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#manual_probe" class="md-nav__link">
     [manual_probe]
   </a>
@@ -2007,6 +2006,13 @@
           <li class="md-nav__item">
   <a href="#probe_eddy_current_calibrate" class="md-nav__link">
     PROBE_EDDY_CURRENT_CALIBRATE
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#probe_eddy_current_tap_calibrate" class="md-nav__link">
+    PROBE_EDDY_CURRENT_TAP_CALIBRATE
   </a>
   
 </li>
@@ -4056,13 +4062,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#load-cell-command-extensions" class="md-nav__link">
-    Load Cell Command Extensions
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#manual_probe" class="md-nav__link">
     [manual_probe]
   </a>
@@ -4344,6 +4343,13 @@
           <li class="md-nav__item">
   <a href="#probe_eddy_current_calibrate" class="md-nav__link">
     PROBE_EDDY_CURRENT_CALIBRATE
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#probe_eddy_current_tap_calibrate" class="md-nav__link">
+    PROBE_EDDY_CURRENT_TAP_CALIBRATE
   </a>
   
 </li>
@@ -4925,8 +4931,13 @@ commands that one may enter into the OctoPrint terminal tab.</p>
 <li>Move to origin: <code>G28 [X] [Y] [Z]</code></li>
 <li>Turn off motors: <code>M18</code> or <code>M84</code></li>
 <li>Wait for current moves to finish: <code>M400</code></li>
-<li>Use absolute/relative distances for extrusion: <code>M82</code>, <code>M83</code></li>
 <li>Use absolute/relative coordinates: <code>G90</code>, <code>G91</code></li>
+<li>Force relative distances for extrusion: <code>M83</code>, <code>M82</code><ul>
+<li>Note: <code>M83</code> forces extrusions to use relative coordinates even if
+  <code>G90</code> absolute mode is selected. <code>M82</code> disables that forced mode
+  (it does not force the extruder to use absolute coordinates).</li>
+</ul>
+</li>
 <li>Set position: <code>G92 [X&lt;pos&gt;] [Y&lt;pos&gt;] [Z&lt;pos&gt;] [E&lt;pos&gt;]</code></li>
 <li>Set speed factor override percentage: <code>M220 S&lt;percent&gt;</code></li>
 <li>Set extrude factor override percentage: <code>M221 S&lt;percent&gt;</code></li>
@@ -5055,7 +5066,8 @@ available for tle5012b chips.</p>
 <a href="Config_Reference.html#axis_twist_compensation">axis_twist_compensation config
 section</a> is enabled.</p>
 <h4 id="axis_twist_compensation_calibrate">AXIS_TWIST_COMPENSATION_CALIBRATE<a class="headerlink" href="#axis_twist_compensation_calibrate" title="Permanent link">&para;</a></h4>
-<p><code>AXIS_TWIST_COMPENSATION_CALIBRATE [AXIS=&lt;X|Y&gt;] [SAMPLE_COUNT=&lt;value&gt;]</code></p>
+<p><code>AXIS_TWIST_COMPENSATION_CALIBRATE [AXIS=&lt;X|Y&gt;] [SAMPLE_COUNT=&lt;value&gt;]
+[MANUAL_METHOD=manual]</code></p>
 <p>Calibrates axis twist compensation by specifying the target axis or
 enabling automatic calibration.</p>
 <ul>
@@ -5526,12 +5538,12 @@ specified G-Code speed.</p>
 <p><code>SAVE_GCODE_STATE [NAME=&lt;state_name&gt;]</code>: Save the current g-code
 coordinate parsing state. Saving and restoring the g-code state is
 useful in scripts and macros. This command saves the current g-code
-absolute coordinate mode (G90/G91), absolute extrude mode (M82/M83),
-origin (G92), offset (SET_GCODE_OFFSET), speed override (M220),
-extruder override (M221), move speed, current XYZ position, and
-relative extruder "E" position. If NAME is provided it allows one to
-name the saved state to the given string. If NAME is not provided it
-defaults to "default".</p>
+absolute coordinate mode (G90/G91), force relative extrude mode
+(M83/M82), origin (G92), offset (SET_GCODE_OFFSET), speed override
+(M220), extruder override (M221), move speed, current XYZ position,
+and relative extruder "E" position. If NAME is provided it allows one
+to name the saved state to the given string. If NAME is not provided
+it defaults to "default".</p>
 <h4 id="restore_gcode_state">RESTORE_GCODE_STATE<a class="headerlink" href="#restore_gcode_state" title="Permanent link">&para;</a></h4>
 <p><code>RESTORE_GCODE_STATE [NAME=&lt;state_name&gt;] [MOVE=1
 [MOVE_SPEED=&lt;speed&gt;]]</code>: Restore a state previously saved via
@@ -5582,16 +5594,19 @@ or <a href="Config_Reference.html#hall_filament_width_sensor">hall filament widt
 is enabled (also see <a href="TSL1401CL_Filament_Width_Sensor.html">TSLl401CL Filament Width Sensor</a>
 and <a href="Hall_Filament_Width_Sensor.html">Hall Filament Width Sensor</a>):</p>
 <h4 id="query_filament_width">QUERY_FILAMENT_WIDTH<a class="headerlink" href="#query_filament_width" title="Permanent link">&para;</a></h4>
-<p><code>QUERY_FILAMENT_WIDTH</code>: Return the current measured filament width.</p>
+<p><code>QUERY_FILAMENT_WIDTH</code>: Return the current measured filament width, the
+state of the width sensor, the state of the filament sensor and the state
+of flow compensation.</p>
 <h4 id="reset_filament_width_sensor">RESET_FILAMENT_WIDTH_SENSOR<a class="headerlink" href="#reset_filament_width_sensor" title="Permanent link">&para;</a></h4>
 <p><code>RESET_FILAMENT_WIDTH_SENSOR</code>: Clear all sensor readings. Helpful
-after filament change.</p>
+after filament change. Resets flow rate to 100%.</p>
 <h4 id="disable_filament_width_sensor">DISABLE_FILAMENT_WIDTH_SENSOR<a class="headerlink" href="#disable_filament_width_sensor" title="Permanent link">&para;</a></h4>
 <p><code>DISABLE_FILAMENT_WIDTH_SENSOR</code>: Turn off the filament width sensor
-and stop using it for flow control.</p>
+and stop using it for flow compensation. Resets flow rate to 100%.</p>
 <h4 id="enable_filament_width_sensor">ENABLE_FILAMENT_WIDTH_SENSOR<a class="headerlink" href="#enable_filament_width_sensor" title="Permanent link">&para;</a></h4>
-<p><code>ENABLE_FILAMENT_WIDTH_SENSOR</code>: Turn on the filament width sensor and
-start using it for flow control.</p>
+<p><code>ENABLE_FILAMENT_WIDTH_SENSOR [FLOW_COMPENSATION=[0|1]</code>: Turn on the filament
+width sensor and enable or disable flow compensation. If <code>FLOW_COMPENSATION</code>
+is not specified, the current flow compensation state is preserved.</p>
 <h4 id="query_raw_filament_width">QUERY_RAW_FILAMENT_WIDTH<a class="headerlink" href="#query_raw_filament_width" title="Permanent link">&para;</a></h4>
 <p><code>QUERY_RAW_FILAMENT_WIDTH</code>: Return the current ADC channel readings
 and RAW sensor value for calibration points.</p>
@@ -5704,27 +5719,16 @@ This command takes a reading from the load cell. The response is the percentage
 of the sensors range that was read and the raw value in counts. If the load cell
 is calibrated a force in grams is also reported.</p>
 <h3 id="load_cell_probe">[load_cell_probe]<a class="headerlink" href="#load_cell_probe" title="Permanent link">&para;</a></h3>
-<p>The following commands are enabled if a
+<p>The commands below are enabled if a
 <a href="Config_Reference.html#load_cell_probe">load_cell config section</a> has been
 enabled.</p>
-<h3 id="load_cell_test_tap">LOAD_CELL_TEST_TAP<a class="headerlink" href="#load_cell_test_tap" title="Permanent link">&para;</a></h3>
-<p><code>LOAD_CELL_TEST_TAP [TAPS=&lt;taps&gt;] [TIMEOUT=&lt;timeout&gt;]</code>: Run a testing routine
-that reports taps on the load cell. The toolhead will not move but the load cell
-probe will sense taps just as if it was probing. This can be used as a
-sanity check to make sure that the probe works. This tool replaces
-QUERY_ENDSTOPS and QUERY_PROBE for load cell probes.</p>
-<ul>
-<li><code>TAPS</code>: the number of taps the tool expects</li>
-<li><code>TIMEOOUT</code>: the time, in seconds, that the tool waits for each tab before
-  aborting.</li>
-</ul>
-<h3 id="load-cell-command-extensions">Load Cell Command Extensions<a class="headerlink" href="#load-cell-command-extensions" title="Permanent link">&para;</a></h3>
-<p>Commands that perform probes, such as <a href="#probe"><code>PROBE</code></a>,
+<p>In addition, commands that perform probes, such as <a href="#probe"><code>PROBE</code></a>,
 <a href="#probe_accuracy"><code>PROBE_ACCURACY</code></a>,
-<a href="#bed_mesh_calibrate"><code>BED_MESH_CALIBRATE</code></a> etc. will accept additional
-parameters if a <code>[load_cell_probe]</code> is defined. The parameters override the
-corresponding settings from the
-<a href="Config_Reference.html#load_cell_probe"><code>[load_cell_probe]</code></a> configuration:</p>
+<a href="#bed_mesh_calibrate"><code>BED_MESH_CALIBRATE</code></a> etc. will accept
+additional parameters if a <code>[load_cell_probe]</code> is defined. The
+parameters override the corresponding settings from the
+<a href="Config_Reference.html#load_cell_probe"><code>[load_cell_probe]</code></a>
+configuration:</p>
 <ul>
 <li><code>FORCE_SAFETY_LIMIT=&lt;grams&gt;</code></li>
 <li><code>TRIGGER_FORCE=&lt;grams&gt;</code></li>
@@ -5735,6 +5739,17 @@ corresponding settings from the
 <li><code>NOTCH_FILTER_FREQUENCIES=&lt;list of frequency_hz&gt;</code></li>
 <li><code>NOTCH_FILTER_QUALITY=&lt;quality&gt;</code></li>
 <li><code>TARE_TIME=&lt;seconds&gt;</code></li>
+</ul>
+<h3 id="load_cell_test_tap">LOAD_CELL_TEST_TAP<a class="headerlink" href="#load_cell_test_tap" title="Permanent link">&para;</a></h3>
+<p><code>LOAD_CELL_TEST_TAP [TAPS=&lt;taps&gt;] [TIMEOUT=&lt;timeout&gt;]</code>: Run a testing routine
+that reports taps on the load cell. The toolhead will not move but the load cell
+probe will sense taps just as if it was probing. This can be used as a
+sanity check to make sure that the probe works. This tool replaces
+QUERY_ENDSTOPS and QUERY_PROBE for load cell probes.</p>
+<ul>
+<li><code>TAPS</code>: the number of taps the tool expects</li>
+<li><code>TIMEOOUT</code>: the time, in seconds, that the tool waits for each tab before
+  aborting.</li>
 </ul>
 <h3 id="manual_probe">[manual_probe]<a class="headerlink" href="#manual_probe" title="Permanent link">&para;</a></h3>
 <p>The manual_probe module is automatically loaded.</p>
@@ -5922,23 +5937,21 @@ information from your slicer to Klipper.</p>
 <a href="Config_Reference.html#bltouch">bltouch config section</a> is enabled (also
 see the <a href="Probe_Calibrate.html">probe calibrate guide</a>).</p>
 <h4 id="probe_1">PROBE<a class="headerlink" href="#probe_1" title="Permanent link">&para;</a></h4>
-<p><code>PROBE [METHOD=&lt;value&gt;] [PROBE_SPEED=&lt;mm/s&gt;] [LIFT_SPEED=&lt;mm/s&gt;]
-[SAMPLES=&lt;count&gt;] [SAMPLE_RETRACT_DIST=&lt;mm&gt;] [SAMPLES_TOLERANCE=&lt;mm&gt;]
+<p><code>PROBE [PROBE_SPEED=&lt;mm/s&gt;] [LIFT_SPEED=&lt;mm/s&gt;] [SAMPLES=&lt;count&gt;]
+[SAMPLE_RETRACT_DIST=&lt;mm&gt;] [SAMPLES_TOLERANCE=&lt;mm&gt;]
 [SAMPLES_TOLERANCE_RETRIES=&lt;count&gt;] [SAMPLES_RESULT=median|average]</code>:
 Move the nozzle downwards until the probe triggers. If any of the
 optional parameters are provided they override their equivalent
-setting in the <a href="Config_Reference.html#probe">probe config section</a>.
-The optional parameter <code>METHOD</code> is probe-specific.</p>
+setting in the <a href="Config_Reference.html#probe">probe config section</a>.</p>
 <h4 id="query_probe">QUERY_PROBE<a class="headerlink" href="#query_probe" title="Permanent link">&para;</a></h4>
 <p><code>QUERY_PROBE</code>: Report the current status of the probe ("triggered" or
 "open").</p>
 <h4 id="probe_accuracy">PROBE_ACCURACY<a class="headerlink" href="#probe_accuracy" title="Permanent link">&para;</a></h4>
-<p><code>PROBE_ACCURACY [METHOD=&lt;value&gt;] [PROBE_SPEED=&lt;mm/s&gt;] [SAMPLES=&lt;count&gt;]
+<p><code>PROBE_ACCURACY [PROBE_SPEED=&lt;mm/s&gt;] [SAMPLES=&lt;count&gt;]
 [SAMPLE_RETRACT_DIST=&lt;mm&gt;]</code>: Calculate the maximum, minimum, average,
 median, and standard deviation of multiple probe samples. By default,
 10 SAMPLES are taken. Otherwise the optional parameters default to
-their equivalent setting in the probe config section.
-The optional parameter <code>METHOD</code> is probe-specific.</p>
+their equivalent setting in the probe config section.</p>
 <h4 id="probe_calibrate">PROBE_CALIBRATE<a class="headerlink" href="#probe_calibrate" title="Permanent link">&para;</a></h4>
 <p><code>PROBE_CALIBRATE [SPEED=&lt;speed&gt;] [&lt;probe_parameter&gt;=&lt;value&gt;]</code>: Run a
 helper script useful for calibrating the probe's z_offset. See the
@@ -5953,15 +5966,60 @@ babystepping), and subtract if from the probe's z_offset.  This acts
 to take a frequently used babystepping value, and "make it permanent".
 Requires a <code>SAVE_CONFIG</code> to take effect.</p>
 <h3 id="probe_eddy_current">[probe_eddy_current]<a class="headerlink" href="#probe_eddy_current" title="Permanent link">&para;</a></h3>
-<p>The following commands are available when a
+<p>The commands below are available when a
 <a href="Config_Reference.html#probe_eddy_current">probe_eddy_current config section</a>
 is enabled.</p>
+<p>In addition, commands that perform probes, such as <a href="#probe"><code>PROBE</code></a>,
+<a href="#probe_accuracy"><code>PROBE_ACCURACY</code></a>,
+<a href="#bed_mesh_calibrate"><code>BED_MESH_CALIBRATE</code></a> etc. will accept
+additional parameters if a <code>[probe_eddy_current]</code> section is defined:</p>
+<ul>
+<li><code>METHOD=&lt;scan|rapid_scan|tap&gt;</code>: This alters the probing mechanism:<ul>
+<li><code>METHOD=scan</code>: The toolhead does not descend. Instead the toolhead
+  will pause briefly above each target location and return the
+  measured height at that position.</li>
+<li><code>METHOD=rapid_scan</code>: The toolhead does not descend and does not
+  pause at each target location. The value returned is the measured
+  height around the time that the toolhead was near each target
+  position.</li>
+<li><code>METHOD=tap</code>: The toolhead will descend until the nozzle makes
+  contact with the bed. This method is only available if
+  <code>tap_threshold</code> is specified in the <code>[probe_eddy_current]</code> config
+  section.</li>
+<li>default: If no <code>METHOD</code> parameter is specified then the default
+  behavior is for the toolhead to descend until the sensor detects
+  that the distance to the bed is at or below the <code>z_offset</code>
+  parameter specified in the <code>[probe_eddy_current]</code> config section.</li>
+</ul>
+</li>
+<li><code>SAMPLE_TIME=&lt;time&gt;</code>: When using <code>METHOD=scan</code> probing, this
+  specifies the time (in seconds) to pause at each target point. When
+  using <code>METHOD=rapid_scan</code> this specifies the measurement time window
+  at each target. If not specified, the default is 0.100 (which is
+  100ms).</li>
+<li><code>TAP_THRESHOLD=&lt;value&gt;</code>: This overrides the <code>tap_threshold</code>
+  specified in the <code>[probe_eddy_current]</code> config section when probing
+  using <code>METHOD=tap</code>.</li>
+</ul>
+<p>The <code>Z_OFFSET_APPLY_PROBE</code> command is also extended to support a
+<code>METHOD=tap</code> parameter. When no METHOD parameter is provided, the
+<code>Z_OFFSET_APPLY_PROBE</code> command alters the probe calibration to apply
+the current Z G-Code offset to future <code>scan</code>, <code>rapid_scan</code>, and
+default probes. If <code>METHOD=tap</code> is specified then the command instead
+applies the change to <code>tap_z_offset</code> so that future <code>tap</code> probes are
+updated to use the current Z G-Code offset.</p>
 <h4 id="probe_eddy_current_calibrate">PROBE_EDDY_CURRENT_CALIBRATE<a class="headerlink" href="#probe_eddy_current_calibrate" title="Permanent link">&para;</a></h4>
-<p><code>PROBE_EDDY_CURRENT_CALIBRATE CHIP=&lt;config_name&gt;</code>: This starts a tool
+<p><code>PROBE_EDDY_CURRENT_CALIBRATE CHIP=&lt;config_name&gt; [MANUAL_METHOD=manual]</code>:
+This starts a tool
 that calibrates the sensor resonance frequencies to corresponding Z
 heights. The tool will take a couple of minutes to complete. After
 completion, use the SAVE_CONFIG command to store the results in the
 printer.cfg file.</p>
+<h4 id="probe_eddy_current_tap_calibrate">PROBE_EDDY_CURRENT_TAP_CALIBRATE<a class="headerlink" href="#probe_eddy_current_tap_calibrate" title="Permanent link">&para;</a></h4>
+<p><code>PROBE_EDDY_CURRENT_TAP_CALIBRATE [TAP=guess|refine|verify]</code>: This
+starts a tool that can calibrate the probe's "tap_threshold"
+parameter. See the
+<a href="Eddy_Probe.html#tap-calibration">eddy probe documentation</a> for details.</p>
 <h4 id="ldc_calibrate_drive_current">LDC_CALIBRATE_DRIVE_CURRENT<a class="headerlink" href="#ldc_calibrate_drive_current" title="Permanent link">&para;</a></h4>
 <p><code>LDC_CALIBRATE_DRIVE_CURRENT CHIP=&lt;config_name&gt;</code> This tool will
 calibrate the ldc1612 DRIVE_CURRENT0 register. Prior to using this
@@ -5987,14 +6045,13 @@ SET_PIN command without an explicit CYCLE_TIME parameter will use the
 <a href="Config_Reference.html#quad_gantry_level">quad_gantry_level config section</a>
 is enabled.</p>
 <h4 id="quad_gantry_level_1">QUAD_GANTRY_LEVEL<a class="headerlink" href="#quad_gantry_level_1" title="Permanent link">&para;</a></h4>
-<p><code>QUAD_GANTRY_LEVEL [METHOD=&lt;value&gt;] [RETRIES=&lt;value&gt;] [RETRY_TOLERANCE=&lt;value&gt;]
+<p><code>QUAD_GANTRY_LEVEL [RETRIES=&lt;value&gt;] [RETRY_TOLERANCE=&lt;value&gt;]
 [HORIZONTAL_MOVE_Z=&lt;value&gt;] [&lt;probe_parameter&gt;=&lt;value&gt;]</code>: This command
 will probe the points specified in the config and then make
 independent adjustments to each Z stepper to compensate for tilt. See
 the PROBE command for details on the optional probe parameters. The
 optional <code>RETRIES</code>, <code>RETRY_TOLERANCE</code>, and <code>HORIZONTAL_MOVE_Z</code> values
-override those options specified in the config file.
-The optional parameter <code>METHOD</code> is probe-specific.</p>
+override those options specified in the config file.</p>
 <h3 id="query_adc">[query_adc]<a class="headerlink" href="#query_adc" title="Permanent link">&para;</a></h3>
 <p>The query_adc module is automatically loaded.</p>
 <h4 id="query_adc_1">QUERY_ADC<a class="headerlink" href="#query_adc_1" title="Permanent link">&para;</a></h4>
@@ -6224,13 +6281,15 @@ no change is applied.</p>
 <a href="Config_Reference.html#temperature_probe">temperature_probe config section</a>
 is enabled.</p>
 <h4 id="temperature_probe_calibrate">TEMPERATURE_PROBE_CALIBRATE<a class="headerlink" href="#temperature_probe_calibrate" title="Permanent link">&para;</a></h4>
-<p><code>TEMPERATURE_PROBE_CALIBRATE [PROBE=&lt;probe name&gt;] [TARGET=&lt;value&gt;] [STEP=&lt;value&gt;]</code>:
+<p><code>TEMPERATURE_PROBE_CALIBRATE [PROBE=&lt;probe name&gt;] [TARGET=&lt;value&gt;] [STEP=&lt;value&gt;]
+[MANUAL_METHOD=&lt;method&gt;]</code>:
 Initiates probe drift calibration for eddy current based probes.  The <code>TARGET</code>
 is a target temperature for the last sample.  When the temperature recorded
 during a sample exceeds the <code>TARGET</code> calibration will complete.  The <code>STEP</code>
 parameter sets temperature delta (in C) between samples. After a sample has
 been taken, this delta is used to schedule a call to <code>TEMPERATURE_PROBE_NEXT</code>.
-The default <code>STEP</code> is 2.</p>
+The default <code>STEP</code> is 2. The <code>METHOD</code> only supports <code>tap</code> as an option,
+if specified, probing will be automated.</p>
 <h4 id="temperature_probe_next">TEMPERATURE_PROBE_NEXT<a class="headerlink" href="#temperature_probe_next" title="Permanent link">&para;</a></h4>
 <p><code>TEMPERATURE_PROBE_NEXT</code>: After calibration has started this command is run to
 take the next sample.  It is automatically scheduled to run when the delta
@@ -6358,14 +6417,13 @@ automatically upon homing.</p>
 <p>The following commands are available when the
 <a href="Config_Reference.html#z_tilt">z_tilt config section</a> is enabled.</p>
 <h4 id="z_tilt_adjust">Z_TILT_ADJUST<a class="headerlink" href="#z_tilt_adjust" title="Permanent link">&para;</a></h4>
-<p><code>Z_TILT_ADJUST [METHOD=&lt;value&gt;] [RETRIES=&lt;value&gt;] [RETRY_TOLERANCE=&lt;value&gt;]
+<p><code>Z_TILT_ADJUST [RETRIES=&lt;value&gt;] [RETRY_TOLERANCE=&lt;value&gt;]
 [HORIZONTAL_MOVE_Z=&lt;value&gt;] [&lt;probe_parameter&gt;=&lt;value&gt;]</code>: This command
 will probe the points specified in the config and then make
 independent adjustments to each Z stepper to compensate for tilt. See
 the PROBE command for details on the optional probe parameters. The
 optional <code>RETRIES</code>, <code>RETRY_TOLERANCE</code>, and <code>HORIZONTAL_MOVE_Z</code> values
-override those options specified in the config file.
-The optional parameter <code>METHOD</code> is probe-specific.</p>
+override those options specified in the config file.</p>
 
               
             </article>
